@@ -1,0 +1,3 @@
+# GAME DESIGN DOCUMENT
+
+Breach Lab / Phase 1. Duel across a two-storey test pavilion. Cut a path through pale panels or target amber supports to deny high ground. Keep hits instantly legible with material color, recoil and impact feedback. Later Vault Rush should reward bringing a carried objective down through floors. The official video description https://www.youtube.com/watch?v=Zm9sF-ijcB4 describes mutable arenas and team play. The producer letter https://www.reachthefinals.com/patchnotes/three-year-anniversary discusses Cashout depth and readability. Our movement tuning, camera, weapon handling, support rules and replication are independent design choices. No proprietary implementation inferred.
