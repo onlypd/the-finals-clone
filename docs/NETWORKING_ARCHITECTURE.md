@@ -1,3 +1,2 @@
-# NETWORKING ARCHITECTURE
-
-Two slots. Server accepts movement and view controls and owns hit tests, damage and collision. Full snapshots carry all panel states so late joins recover holes. Target trusted loopback or private LAN only. Require authentication, interpolation and loss testing before deployment.
+# Network
+ENet runs over UDP 39731 with two slots. The host simulates movement, damage, score and structural changes. Clients send input masks and view angles. Every second simulation tick the host broadcasts both players and the full piece health array. Late joiners apply preexisting damage without replaying old impacts. LAN testing only. No authentication, lag compensation, internet relay or matchmaking.

@@ -1,3 +1,8 @@
+# Godot 4.5.1 Windows prototype
+
+Blender 5.3.1 opened Art/Solstice.blend with 55 meshes. Four GLBs imported and the exported client rendered the menu and rifle view on a GTX 1650 Ti using OpenGL compatibility mode. The installed temporary package passed its scripted headless Jolt run. The development run completed the breach in 165 ticks. The final exported two-client run cleared the drill in 171 first-client ticks and verified the damaged wall and deck on a late join. These are simulation counts, not FPS measurements.
+
+The first late-join test reported an object leak on exit. After skipping historical effects during the initial snapshot, the repeated test completed without that warning. No physical LAN session, sustained load test, interactive installer shortcut or full match has been verified. The Godot build has two slots, no bots, classes or Vault Rush. The previous benchmark numbers below apply only to the archived C++ versions.
 # Verification report
 
 ## Planning / 158a226
@@ -12,3 +17,4 @@ No interactive playthrough, physical LAN test, installer shortcut test, GPU timi
 
 ## Native harness v2
 GCC 16.2 and Framework csc rebuild passed. Server tests verified rifle elimination, respawn, manual and empty-magazine reload, wall traversal, collapse and cleanup. Accelerated two-socket loopback took 125.72 ms over 3000 ticks with 5970 snapshots of 612 bytes. Separate server process passed probe.cpp. Setup verification extracted v2 and rendered ten hidden frames. Aim zoom and HUD were compiled but not interactively evaluated. No results here cover Unreal.
+

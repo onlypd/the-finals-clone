@@ -1,19 +1,16 @@
-# FRACTURE ARENA / Breach Lab
-Experimental native Windows x64 Phase 1 harness. This is a two-player structural combat sandbox. No Unreal runtime, Chaos, objectives, bots, matchmaking or full match loop yet.
+# Fracture Arena / Solstice Pavilion
+
+Playable Windows x64 destruction prototype built with Blender 5.3.1, Godot 4.5.1, Jolt and ENet. The active project is game/project.godot. The previous C++ prototype and unfinished Unreal experiment are archived at commit 32f65f7.
 
 ## Play
-Run dist\FractureArena.exe or install with dist\FractureArenaSetup.exe. The per-user installer requires .NET Framework and writes to %LOCALAPPDATA%\FractureArenaLab. Remove that folder and the Fracture Arena Lab desktop shortcut to uninstall. Binaries are unsigned.
+Run dist/FractureArenaSetup.exe for a per-user installation or launch dist/FractureArena.exe directly. Both are unsigned. Setup requires .NET Framework 4.x and installs into %LOCALAPPDATA%/FractureArenaGodot. To uninstall remove that folder and the Fracture Arena desktop shortcut.
 
-Enter starts a timed solo drill. Shoot the mint panel, walk through its opening, then shoot the marked pillar. F5 restarts the clock and restores the structure. Move with WASD, sprint with Shift, jump with Space, look with mouse and hold left button to fire. Right mouse zooms. R reloads. F5 rebuilds the offline arena. Escape returns to menu or quits from menu.
-Shoot a pale panel three times and walk through. Shoot an orange column nine times to drop its half of the upper structure. Side stairs reach the upper floor. Falling fragments are visual only. Each magazine holds 24 rounds with unlimited reserves. Use matching client and server binaries.
+Press Enter for the timed drill. Shoot the mint diamond three times, walk through the opening, then fire nine times at the orange pillar. The adjoining wing stays up. F5 resets solo training. Move with WASD, sprint with Shift, jump with Space, aim with right mouse, shoot with left mouse and reload with R. Esc returns to menu or quits from menu.
 
-## Trusted LAN only
-Run .\dist\ArenaServer.exe on one host. Run .\dist\FractureArena.exe and press J on that PC. On the second PC launch .\dist\FractureArena.exe 192.168.1.20 replacing that example with the host IPv4. Or run two local copies and press J in each. UDP 39731 must be reachable on the private network. Do not expose this unauthenticated test service to the internet. First two sender endpoints occupy slots. Wait three seconds after disconnect. Restart clients when restarting server. Ctrl+C stops server. Four hits respawn an opponent. No prediction, lag compensation or host discovery.
+## Two players on a trusted LAN
+Run .\dist\ArenaServer.exe next to FractureArena.exe, or run .\dist\FractureArena.exe --headless -- --server. Use Ctrl+C to stop the server. Press J on the host PC to connect. On another computer run .\dist\FractureArena.exe -- --join 192.168.1.20 with the host IPv4 substituted. Requires UDP 39731. Keep this unauthenticated prototype off the public internet. Two clients on one machine also work. Restart the server to rebuild the map. Four hits eliminate a player. Respawn is immediate.
 
-## Build from repository root
-Use Windows x64 PowerShell, w64devkit 2.12.1 bin on PATH and .NET Framework 4.x compiler.
-Run ./build.ps1 to rebuild dist and run tests. To repeat individually run ./dist/ArenaServer.exe --test and Start-Process ./dist/FractureArenaSetup.exe -ArgumentList --verify -Wait -PassThru (expect ExitCode 0). Verification plays a 200-frame hidden training run in a temporary folder and skips shortcut creation.
+## Build and test
+Install Godot 4.5.1 standard and matching Windows x86_64 release template under %APPDATA%/Godot/export_templates/4.5.1.stable. From the repo root in PowerShell run ./build.ps1 -Godot 'C:\path\to\Godot_v4.5.1-stable_win64_console.exe'. The build invokes Framework64 csc, verifies a temporary install and runs ./verify.ps1. Run .\dist\FractureArena.exe -- --preview to save menu.png and range.png in %APPDATA%/Godot/app_userdata/Fracture Arena. Rebuild the source art with blender --background --python-exit-code 1 --python kit.py. See docs/RESULTS.md for limitations.
 
-
-## Unreal port
-See [Unreal setup](Unreal/README.md) for the separate uncompiled project. The Windows packages above use the standalone harness.
+Godot and third-party notices are included in game/Godot-LICENSE.txt and game/Godot-COPYRIGHT.txt and installed alongside the game.

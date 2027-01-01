@@ -1,13 +1,22 @@
+param([string]$Godot="$env:LOCALAPPDATA\Programs\Godot-4.5.1\Godot_v4.5.1-stable_win64_console.exe")
 $ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
 New-Item -ItemType Directory -Force dist | Out-Null
-g++ -std=c++17 -static -O2 -s -mwindows game.cpp -lopengl32 -lgdi32 -lws2_32 -o dist/FractureArena.exe
-if($LASTEXITCODE){throw 'client build'}
-g++ -std=c++17 -static -O2 -s server.cpp -lws2_32 -o dist/ArenaServer.exe
-if($LASTEXITCODE){throw 'server build'}
-./dist/ArenaServer.exe --test
-if($LASTEXITCODE){throw 'simulation'}
-& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /out:dist\FractureArenaSetup.exe /resource:dist\FractureArena.exe,FractureArena.exe /resource:dist\ArenaServer.exe,ArenaServer.exe /resource:README.md,README.md Setup.cs
-if($LASTEXITCODE){throw 'setup build'}
-if((Start-Process ./dist/FractureArenaSetup.exe -ArgumentList --verify -PassThru -Wait -WindowStyle Hidden).ExitCode){throw 'package smoke'}
-Write-Host 'Package extraction and 200-frame offline drill passed'
+& $Godot --headless --path game --import
+if($LASTEXITCODE){throw 'Godot import failed'}
+& $Godot --headless --path game --export-release 'Windows Desktop' ../dist/FractureArena.exe
+if($LASTEXITCODE){throw 'Godot export failed'}
+$csc="$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+& $csc /nologo /target:exe /out:dist\ArenaServer.exe Server.cs
+if($LASTEXITCODE){throw 'Server launcher'}
+$archive=Join-Path $env:TEMP ("Fracture-"+[guid]::NewGuid()+".gz")
+try {
+ $src=[IO.File]::OpenRead((Resolve-Path dist/FractureArena.exe))
+ $zip=[IO.Compression.GZipStream]::new([IO.File]::Create($archive),[IO.Compression.CompressionMode]::Compress)
+ try {$src.CopyTo($zip)}finally{$zip.Dispose();$src.Dispose()}
+ & $csc /nologo /target:winexe /out:dist\FractureArenaSetup.exe "/resource:$archive,FractureArena.exe" /resource:dist\ArenaServer.exe,ArenaServer.exe /resource:README.md,README.md /resource:game\Godot-LICENSE.txt,Godot-LICENSE.txt /resource:game\Godot-COPYRIGHT.txt,Godot-COPYRIGHT.txt Setup.cs
+ if($LASTEXITCODE){throw 'Installer build failed'}
+} finally {if(Test-Path -LiteralPath $archive){Remove-Item -LiteralPath $archive}}
+if((Start-Process ./dist/FractureArenaSetup.exe -ArgumentList --verify -PassThru -Wait -WindowStyle Hidden).ExitCode){throw 'Installer drill failed'}
+Write-Host 'PASS extracted Godot training drill'
+./verify.ps1

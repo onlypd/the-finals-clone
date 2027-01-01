@@ -1,3 +1,2 @@
-# TEST PLAN
-
-Compare mirrored column failures, stable neighbors, wall traversal, falling bodies and eventual cleanup. Connect two localhost peers including a late join and compare authoritative state. Launch packaged client, test installer in isolation. Record automated versus manual coverage. Gate further work on real UE runtime tests.
+# Windows verification
+Run build.ps1 to import, export, compile the launcher, package and extract to a temporary directory. The extracted game fires through the target, walks inside, shoots the right pillar, checks the attached deck and opposite column and waits for debris to expire. verify.ps1 starts an exported headless server and a scripted client, waits for the breach drill, then connects a second client to validate player presence and damage. Inspect logs for warnings. Remaining tests include interactive controls, physical LAN play, installer shortcut and sustained GPU profiling.

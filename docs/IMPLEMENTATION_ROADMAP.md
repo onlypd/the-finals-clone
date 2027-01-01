@@ -1,3 +1,2 @@
-# IMPLEMENTATION ROADMAP
-
-Gate 1 requires a movement, rifle, breach, collapse and two-client test. Port to UE5 and repeat with Chaos before advancing. Gate 2 requires nine players finishing Vault Rush after collapse with synchronized objectives. Art pass, additional content and public deployment follow separately.
+# Milestones
+The active engine is Godot 4.5.1. Phase 1 covers offline structural training and two-client localhost play. Next validate across two physical PCs and measure input latency and frame time under sustained destruction. The nine-player Vault Rush milestone still requires teams, three classes, gadgets, objective persistence, match flow and stress testing. Broader content and production deployment follow that gate.

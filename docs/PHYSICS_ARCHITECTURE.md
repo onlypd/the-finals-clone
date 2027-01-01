@@ -1,3 +1,2 @@
-# PHYSICS ARCHITECTURE
-
-Use meters and Y up in the harness. Directed support edges go from base to column to deck and upper panels. Remove a failed node from collision and propagate to dependents. Integrate detached pieces under gravity with finite lifetime. UE migration needs Chaos clusters and secondary impact tests before replacing this approximation.
+# Destruction
+Jolt handles CharacterBody3D and falling RigidBody3D pieces. Each pillar supports a deck, which supports its roof and upper panels. Damage removes collision and propagates along directed support edges. Lower walls are independent. Pieces fall locally under gravity and disappear after 2.5 seconds. The debris list is capped at 24. Structural state is authoritative. Falling pieces cannot damage players or trigger secondary collapse. This is a simplified dependency model.
