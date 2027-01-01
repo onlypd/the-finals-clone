@@ -5,7 +5,7 @@
 using Clock=std::chrono::steady_clock;
 struct Packet {unsigned magic; Input in;};
 struct Reply {unsigned magic; int slot; World state;};
-constexpr unsigned id=0x41465231;
+constexpr unsigned id=0x41465232;
 static_assert(sizeof(Reply)<1200);
 sockaddr_in address(const char* ip,int port){
  sockaddr_in a={}; a.sin_family=AF_INET;a.sin_port=htons(port);
@@ -70,6 +70,18 @@ void test(){
   for(int i=0;i<90;i++)step(in);
   assert(w.life[k+1]==-100);
  }
+ reset();spawn(0);spawn(1);
+ w.p[0].p.x=w.p[1].p.x=10;
+ in[0].keys=64;
+ for(int i=0;i<22;i++)step(in);
+ assert(w.p[0].kills==1&&w.p[0].rounds==20&&w.p[1].hp==100);
+ in[0].keys=128;step(in);assert(w.p[0].reload==90);
+ in[0].keys=64;
+ for(int i=0;i<90;i++)step(in);
+ assert(w.p[0].rounds==24&&!w.p[0].reload);
+ w.p[0].rounds=1;step(in);step(in);
+ assert(w.p[0].reload==90&&!w.p[0].rounds);
+ puts("PASS rifle, respawn, manual and automatic reload");
  reset();Host h{channel(0,"127.0.0.1")};sockaddr_in a;int len=sizeof a;
  getsockname(h.s,(sockaddr*)&a,&len);
  SOCKET c[2]={channel(),channel()};Reply r[2]={};

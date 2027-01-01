@@ -10,7 +10,7 @@ struct V {
 struct Block {V p,h; int parent,color,hp;};
 Block b[256]; int n;
 struct Input {float yaw,pitch; int keys;};
-struct Player {V p; float vy; int hp,cool,kills; bool active;};
+struct Player {V p; float vy; int hp,cool,kills; bool active; int rounds=24,reload=0,marker=0;};
 struct World {Player p[2]; short life[256]; unsigned tick;};
 World w;
 void add(V p,V h,int color,int hp=3,int parent=-1){
@@ -74,17 +74,24 @@ void step(Input *in){
    if(blocked(q)){a.vy=0;break;} a.p=q;
   }
   if(a.cool)--a.cool;
+  if(a.marker)--a.marker;
+  if(a.reload){
+   if(!--a.reload)a.rounds=24;
+   continue;
+  }
+  if(!a.rounds||((k&128)&&a.rounds<24)){a.reload=90;continue;}
   if(!(k&64)||a.cool)continue;
+  --a.rounds;
   a.cool=7;
   V dir=f*cosf(t)+V{0,sinf(t),0};
   auto &other=w.p[1-i];
   for(float l=0;l<48;l+=.06f){
    V q=a.p+V{0,1.55,0}+dir*l;
    bool stop=false;
-   for(int j=0;j<n;j++)if(w.life[j]>0&&inside(q,b[j].p,b[j].h)){hit(j);stop=true;break;}
+   for(int j=0;j<n;j++)if(w.life[j]>0&&inside(q,b[j].p,b[j].h)){hit(j);a.marker=4;stop=true;break;}
    if(stop)break;
    if(other.active&&inside(q,other.p+V{0,.9,0},{.33,.9,.33})){
-    other.hp-=25;
+    other.hp-=25;a.marker=6;
     if(other.hp<=0){a.kills++;spawn(1-i);}
     break;
    }
