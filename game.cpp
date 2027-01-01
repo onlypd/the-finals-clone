@@ -21,6 +21,7 @@ void label(int x,int y,const char*s,int c=0xffffff,int base=100){
 void rect(int x,int y,int width,int height,int c){
  color(c);glRecti(x,y,x+width,y+height);
 }
+Drill drill;
 void draw(Input in,int me,bool menu,bool waiting){
  RECT size;GetClientRect(win,&size);glViewport(0,0,size.right,size.bottom);
  glClearColor(.53,.78,.91,1);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
@@ -46,6 +47,7 @@ void draw(Input in,int me,bool menu,bool waiting){
  }
  for(int j=0;j<n;j++){
   int hp=w.life[j];auto u=b[j];
+  if(!menu&&((drill.stage==0&&j==drill.panel)||(drill.stage==2&&j==drill.root)))u.color=0x50ffe1;
   if(hp>0){
    box(u.p,u.h,u.color,.5f+.5f*hp/u.hp);
    if(u.hp==3)box(u.p+V{0,1,0},{u.h.x,.08,.15},ink);
@@ -93,6 +95,12 @@ void draw(Input in,int me,bool menu,bool waiting){
   sprintf(buf,"RIFLE    %02d / 24",a.rounds);
   label(1020,633,a.reload?"RELOADING":buf,a.reload?gold:mint);
   if(a.reload)rect(1000,649,249*(90-a.reload)/90,5,gold);
+  if(drill.panel>=0){
+   const char* prompts[]={"01   SHOOT MINT PANEL","02   WALK THROUGH GAP","03   DROP MINT PILLAR","CLEAR    /    F5 RETRY"};
+   rect(395,26,460,49,ink);
+   sprintf(buf,"%s     %05.2f s",prompts[drill.stage],(drill.finish?drill.finish:w.tick)/60.);
+   label(413,58,buf,mint);
+  }
   rect(879,26,370,49,ink);label(900,58,waiting?"WAITING FOR UDP SERVER": "BREACH PANELS / DROP PILLARS",gold);
  }
  SwapBuffers(dc);
@@ -117,16 +125,16 @@ int WINAPI WinMain(HINSTANCE inst,HINSTANCE,LPSTR args,int){
   auto old=SelectObject(dc,font);if(!wglUseFontBitmapsA(dc,32,95,base+32))return 3;SelectObject(dc,old);DeleteObject(font);
  }
  if(!smoke)ShowWindow(win,SW_SHOW);
- reset();spawn(0);Input in[2]={};int me=0,frames=0;Reply reply={};
+ if(smoke)drill.start();else {reset();spawn(0);}Input in[2]={};int me=0,frames=0;Reply reply={};
  bool esc=false,focused=false;auto t=Clock::now(),last=t-std::chrono::seconds(3);
  while(IsWindow(win)){
   MSG msg;while(PeekMessage(&msg,0,0,0,PM_REMOVE))DispatchMessage(&msg);
   if(!IsWindow(win))break;
   bool active=GetForegroundWindow()==win&&!smoke;
-  if(active&&key(VK_ESCAPE)&&!esc){if(menu)break;menu=true;online=false;reset();spawn(0);me=0;}
+  if(active&&key(VK_ESCAPE)&&!esc){if(menu)break;menu=true;online=false;drill={};reset();spawn(0);me=0;}
   esc=key(VK_ESCAPE);
   if(menu&&active&&(key(VK_RETURN)||key('J'))){
-   online=key('J');menu=false;in[0]={};reply={};last=t-std::chrono::seconds(3);
+   online=key('J');drill={};if(!online)drill.start();menu=false;in[0]={};reply={};last=t-std::chrono::seconds(3);
   }
   auto &u=in[0];u.keys=0;
   if(active&&!menu){
@@ -134,7 +142,7 @@ int WINAPI WinMain(HINSTANCE inst,HINSTANCE,LPSTR args,int){
    if(focused){u.yaw+=(p.x-center.x)*.0025f;u.pitch=std::clamp(u.pitch-(p.y-center.y)*.0025f,-1.5f,1.5f);}
    SetCursorPos(center.x,center.y);
    u.keys=key('W')+2*key('S')+4*key('D')+8*key('A')+16*key(VK_SPACE)+32*key(VK_SHIFT)+64*key(VK_LBUTTON)+128*key('R')+256*key(VK_RBUTTON);
-   if(!online&&key(VK_F5)){reset();spawn(0);}
+   if(!online&&key(VK_F5)){drill.start();u={};}
   }
   focused=active&&!menu;
   if(online){
@@ -143,9 +151,13 @@ int WINAPI WinMain(HINSTANCE inst,HINSTANCE,LPSTR args,int){
     if(me!=reply.slot)u.yaw=reply.slot?3.14159f:0;
     me=reply.slot;w=reply.state;last=t;
    }
-  }else if(!menu)step(in);
+  }else if(!menu){
+   if(smoke)u.keys=drill.stage==1?1:drill.stage==3?0:64;
+   V before=w.p[0].p;
+   step(in);drill.advance(before);
+  }
   draw(u,me,menu,online&&t-last>std::chrono::seconds(1));
-  if(smoke&&++frames==10)return glGetError()?4:0;
+  if(smoke&&++frames==200)return glGetError()||drill.stage!=3?4:0;
   t+=std::chrono::microseconds(16667);std::this_thread::sleep_until(t);if(Clock::now()-t>std::chrono::milliseconds(100))t=Clock::now();
  }
  return 0;

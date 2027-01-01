@@ -53,7 +53,17 @@ bool readState(SOCKET s,Reply &r){
  return ok;
 }
 void test(){
- Input in[2]={};reset();spawn(0);
+ Input in[2]={};
+ Drill drill;drill.start();
+ for(int frame=0;frame<200;frame++){
+  V before=w.p[0].p;
+  in[0].keys=drill.stage==1?1:64;
+  step(in);drill.advance(before);
+ }
+ assert(drill.stage==3&&drill.finish>100&&drill.finish<200&&w.life[drill.root+1]<0);
+ printf("PASS training run in %u ticks\n",drill.finish);
+ drill.start();assert(!drill.stage&&w.life[drill.panel]==3);
+ reset();spawn(0);
  w.p[0].p.x=3;
  assert(blocked({3,0,2.85}));
  in[0].keys=64;

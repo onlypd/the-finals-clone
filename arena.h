@@ -98,3 +98,26 @@ void step(Input *in){
   }
  }
 }
+
+// Offline drill. Require entry through the selected panel before scoring the support.
+struct Drill {
+ int stage=0, panel=-1, root=-1;
+ unsigned finish=0;
+ void start(){
+  reset();spawn(0);
+  w.p[0].p.x=3;
+  *this=Drill{};
+  for(int i=0;i<n;i++){
+   if(b[i].p.x!=3)continue;
+   if(b[i].hp==9)root=i;
+   if(b[i].hp==3&&b[i].p.z>0&&b[i].p.y<2)panel=i;
+  }
+  assert(panel>=0&&root>=0);
+ }
+ void advance(V previous){
+  V now=w.p[0].p;
+  if(stage==0&&w.life[panel]<0)stage=1;
+  if(stage==1&&previous.z>=2.85f&&now.z<2.85f&&fabs(now.x-3)<.4&&now.y<1.2)stage=2;
+  if(stage==2&&w.life[root]<0){stage=3;finish=w.tick;}
+ }
+};
