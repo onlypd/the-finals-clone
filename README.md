@@ -14,3 +14,6 @@ Run .\dist\ArenaServer.exe on one host. Run .\dist\FractureArena.exe and press J
 Use Windows x64 PowerShell, w64devkit 2.12.1 bin on PATH and .NET Framework 4.x compiler.
 Run ./build.ps1 to rebuild dist and run tests. To repeat individually run ./dist/ArenaServer.exe --test and Start-Process ./dist/FractureArenaSetup.exe -ArgumentList --verify -Wait -PassThru (expect ExitCode 0). Verification uses a temporary folder and skips shortcut creation.
 
+
+## Unreal port
+See [Unreal setup](Unreal/README.md) for the separate uncompiled project. The Windows packages above use the standalone harness.
